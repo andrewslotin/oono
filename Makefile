@@ -1,12 +1,21 @@
 SIGN_IDENTITY ?= Apple Development
-APP := build/Uno.app
+RELEASE_IDENTITY ?= Developer ID Application
+NOTARY_PROFILE ?= oono
+CODESIGN_FLAGS ?=
+
+VERSION := $(shell plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+SWIFT_BUILD := swift build -c release --arch arm64 --arch x86_64
+
+APP := build/Oono.app
 ICON := build/AppIcon.icns
 ICONSET := build/AppIcon.iconset
+DMG := build/Oono-$(VERSION).dmg
+DMG_ROOT := build/dmg
 
-.PHONY: build test app install check-identity
+.PHONY: build test app install dmg notarize check-identity check-notary
 
 build:
-	swift build -c release
+	$(SWIFT_BUILD)
 
 test:
 	swift test
@@ -14,7 +23,11 @@ test:
 check-identity:
 	@test "$(SIGN_IDENTITY)" = "-" \
 		|| security find-identity -v -p codesigning | grep -qF "$(SIGN_IDENTITY)" \
-		|| { echo "No '$(SIGN_IDENTITY)' certificate found. Create one in Xcode > Settings > Accounts > Manage Certificates."; exit 1; }
+		|| { echo "No valid '$(SIGN_IDENTITY)' certificate found. Create one in Xcode > Settings > Accounts > Manage Certificates."; exit 1; }
+
+check-notary:
+	@xcrun notarytool history --keychain-profile "$(NOTARY_PROFILE)" > /dev/null \
+		|| { echo "Can't use the notary profile '$(NOTARY_PROFILE)'. See Release in README.md."; exit 1; }
 
 $(ICON): Resources/AppIcon.svg
 	mkdir -p $(ICONSET)
@@ -29,10 +42,24 @@ app: check-identity build $(ICON)
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
 	cp $(ICON) $(APP)/Contents/Resources/AppIcon.icns
-	cp "$$(swift build -c release --show-bin-path)/Uno" $(APP)/Contents/MacOS/Uno
-	codesign --force --sign "$(SIGN_IDENTITY)" $(APP)
+	cp "$$($(SWIFT_BUILD) --show-bin-path)/Oono" $(APP)/Contents/MacOS/Oono
+	codesign --force $(CODESIGN_FLAGS) --sign "$(SIGN_IDENTITY)" $(APP)
 
 install: app
-	-pkill -x Uno
-	ditto $(APP) /Applications/Uno.app
-	open /Applications/Uno.app
+	-pkill -x Oono
+	ditto $(APP) /Applications/Oono.app
+	open /Applications/Oono.app
+
+dmg:
+	$(MAKE) app SIGN_IDENTITY="$(RELEASE_IDENTITY)" CODESIGN_FLAGS="--options runtime --timestamp"
+	mkdir -p $(DMG_ROOT)
+	ditto $(APP) $(DMG_ROOT)/Oono.app
+	ln -sfn /Applications $(DMG_ROOT)/Applications
+	hdiutil create -volname Oono -srcfolder $(DMG_ROOT) -format UDZO -ov $(DMG)
+	codesign --force --timestamp --sign "$(RELEASE_IDENTITY)" $(DMG)
+
+# Uploads the existing DMG. Run `make dmg` first.
+notarize: check-notary
+	xcrun notarytool submit $(DMG) --keychain-profile "$(NOTARY_PROFILE)" --wait
+	xcrun stapler staple $(DMG)
+	xcrun stapler validate $(DMG)

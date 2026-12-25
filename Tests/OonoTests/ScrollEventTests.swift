@@ -1,7 +1,7 @@
 import CoreGraphics
 import Testing
 
-@testable import Uno
+@testable import Oono
 
 private func scrollEvent(
     _ units: CGScrollEventUnit, vertical: Int32 = 0, horizontal: Int32 = 0

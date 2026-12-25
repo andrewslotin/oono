@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.register(defaults: [Self.reverseKey: true])
 
         statusItem.button?.image = NSImage(
-            systemSymbolName: "computermouse", accessibilityDescription: "Uno")
+            systemSymbolName: "computermouse", accessibilityDescription: "Oono")
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -84,7 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(.separator())
         menu.addItem(
-            withTitle: "Quit Uno", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+            withTitle: "Quit Oono", action: #selector(NSApplication.terminate), keyEquivalent: "q")
     }
 
     @discardableResult

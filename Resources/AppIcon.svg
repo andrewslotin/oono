@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- Card: white border, red face -->
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="#ffffff"/>
-  <rect x="144" y="144" width="736" height="736" rx="141" fill="#d72600"/>
-  <g transform="translate(512 512) rotate(30)">
-    <ellipse rx="250" ry="365" fill="#ffffff"/>
-    <!-- Two opposing arrows, the second being the first turned by 180 degrees -->
-    <g fill="#d72600" stroke="#d72600" stroke-width="20" stroke-linejoin="round">
-      <path d="M-130 170 V-40 H-175 L-95 -200 L-15 -40 H-60 V170 Z"/>
-      <path d="M130 -170 V40 H175 L95 200 L15 40 H60 V-170 Z"/>
-    </g>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b9dff"/>
+      <stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#background)"/>
+  <!-- One arrow per scroll direction, the second being the first turned by 180 degrees -->
+  <g transform="translate(512 512)" fill="none" stroke="#ffffff" stroke-width="80" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-140 220 V-220 M-250 -110 L-140 -220 L-30 -110"/>
+    <path d="M140 -220 V220 M250 110 L140 220 L30 110"/>
   </g>
 </svg>

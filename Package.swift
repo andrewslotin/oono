@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Uno",
-    platforms: [.macOS(.v26)],
+    name: "Oono",
+    platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Uno"),
-        .testTarget(name: "UnoTests", dependencies: ["Uno"]),
+        .executableTarget(name: "Oono"),
+        .testTarget(name: "OonoTests", dependencies: ["Oono"]),
     ]
 )

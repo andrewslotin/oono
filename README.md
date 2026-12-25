@@ -1,31 +1,60 @@
-# Uno
+# Oono
 
 A macOS menu bar app that gives you natural scrolling on the trackpad and standard
-scrolling on the mouse. It leaves the system setting on Natural and reverses only
-mouse wheel events.
+scrolling on the mouse, at the same time.
 
-## Set up
+macOS has one scroll direction setting for both devices. Oono leaves it on Natural and
+reverses only mouse wheel events, so there's nothing to switch when you change devices.
 
-1. Create a signing certificate, if you don't have one: **Xcode > Settings > Accounts >
-   Manage Certificates > + > Apple Development**.
-2. In System Settings, under **Mouse** or **Trackpad**, turn on **Natural scrolling**.
-3. Run `make install`. This builds, signs, and opens `/Applications/Uno.app`.
-4. When macOS asks, allow Uno under **Privacy & Security > Accessibility**. Uno starts
-   working within a few seconds.
+Requires macOS 14 or later, on Apple silicon or Intel.
 
-If you have several matching certificates, choose one:
-`make install SIGN_IDENTITY="<certificate name or hash>"`.
+## Install
 
-Use `SIGN_IDENTITY=-` to build without a certificate. macOS then asks for the
-Accessibility permission again after each rebuild.
+1. Download the DMG from the [latest release](https://github.com/andrewslotin/oono/releases/latest).
+2. Open it and drag **Oono** to **Applications**.
+3. Open Oono. When macOS asks, allow it under **Privacy & Security > Accessibility**.
+   Oono needs this permission to change scroll events. It doesn't record them or connect
+   to the internet.
+4. In System Settings, under **Mouse** or **Trackpad**, make sure **Natural scrolling** is on.
 
-## Develop
+Click the mouse icon in the menu bar to see the status, pause Oono, or launch it at login.
 
-- `make build` compiles the app.
-- `make test` runs the tests.
-- `make app` assembles and signs `build/Uno.app`.
+## Uninstall
+
+Turn off **Launch at login** in the menu, quit Oono, and delete it from **Applications**.
 
 ## Limitations
 
-- Uno treats a Magic Mouse as a trackpad, because both send continuous scroll events.
+- Oono treats a Magic Mouse as a trackpad, because both send continuous scroll events.
 - Software that smooths wheel scrolling can make a mouse look like a trackpad.
+- Other apps that reverse scrolling can cancel out Oono. Use only one at a time.
+
+## Develop
+
+You need Xcode with Swift 6.2 or later, and an **Apple Development** certificate, which you
+can create in **Xcode > Settings > Accounts > Manage Certificates**.
+
+- `make build` compiles the app.
+- `make test` runs the tests.
+- `make install` builds and signs the app, then installs and opens it.
+
+If several certificates match, choose one with `SIGN_IDENTITY="<certificate name or hash>"`.
+Use `SIGN_IDENTITY=-` to build without a certificate. macOS then asks for the Accessibility
+permission again after each rebuild.
+
+## Release
+
+You need a **Developer ID Application** certificate and a stored notary profile:
+
+```
+xcrun notarytool store-credentials oono --apple-id <Apple ID> --team-id <team ID>
+```
+
+1. Update both version numbers in `Resources/Info.plist`.
+2. Run `make dmg` to build and sign `build/Oono-<version>.dmg`.
+3. Run `make notarize` to have Apple notarize it.
+4. Attach the DMG to a GitHub release.
+
+## License
+
+[MIT](LICENSE)
