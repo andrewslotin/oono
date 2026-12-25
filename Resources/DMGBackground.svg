@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440">
+  <defs>
+    <!-- Mid-tones, because Finder draws icon labels in black or white depending on the appearance -->
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d83b5"/>
+      <stop offset="1" stop-color="#7673b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="440" fill="url(#background)"/>
+  <path d="M256 180 H344 M316 152 L344 180 L316 208" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

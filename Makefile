@@ -10,7 +10,6 @@ APP := build/Oono.app
 ICON := build/AppIcon.icns
 ICONSET := build/AppIcon.iconset
 DMG := build/Oono-$(VERSION).dmg
-DMG_ROOT := build/dmg
 
 .PHONY: build test app install dmg notarize check-identity check-notary
 
@@ -52,10 +51,7 @@ install: app
 
 dmg:
 	$(MAKE) app SIGN_IDENTITY="$(RELEASE_IDENTITY)" CODESIGN_FLAGS="--options runtime --timestamp"
-	mkdir -p $(DMG_ROOT)
-	ditto $(APP) $(DMG_ROOT)/Oono.app
-	ln -sfn /Applications $(DMG_ROOT)/Applications
-	hdiutil create -volname Oono -srcfolder $(DMG_ROOT) -format UDZO -ov $(DMG)
+	sh scripts/make-dmg.sh $(APP) $(DMG)
 	codesign --force --timestamp --sign "$(RELEASE_IDENTITY)" $(DMG)
 
 # Uploads the existing DMG. Run `make dmg` first.
